@@ -1,0 +1,43 @@
+<?php
+    // 關閉錯誤報告（隱藏所有 PHP 的警告與錯誤訊息，避免干擾畫面或洩漏路徑）
+    error_reporting(0);
+    
+    // 啟用或初始化 Session 機制，用來跨網頁紀錄、檢查登入狀態
+    session_start();
+    
+    // 檢查 Session 中是否有 'id'（驗證目前操作者是否已經成功登入）
+    if (!$_SESSION["id"]) {
+        // 如果未登入，顯示提示訊息
+        echo "請登入帳號";
+        
+        // 在 3 秒後自動重定向（跳轉）回登入網頁（2.login.html）
+        echo "<meta http-equiv=REFRESH content='3, url=2.login.html'>";
+    }
+    else {   
+        // 如果已經登入，則執行刪除流程
+        
+        // 1. mysqli_connect() 建立與 MySQL 資料庫的連結
+        // 參數：("主機IP", "帳號", "密碼", "資料庫名稱")
+        $conn = mysqli_connect("120.105.96.90", "immust", "immustimmust", "immust");
+        
+        // 2. 組合 SQL 刪除指令
+        // delete from 表格名稱 where 條件
+        // 這裡透過 {$_GET["id"]} 接收網址列傳過來的參數（例如：17.user_delete.php?id=john）
+        $sql = "delete from user where id='{$_GET["id"]}'";
+        
+        // #echo $sql; 
+        // （這行被註解掉了，開發時可用來列印 SQL 指令，檢查抓到的 ID 是否正確）
+        
+        // 3. mysqli_query() 執行 SQL 指令，並透過 if 判斷是否執行成功
+        // 加上 ! 代表「如果執行失敗（回傳 false）」
+        if (!mysqli_query($conn, $sql)) {
+            echo "使用者刪除錯誤";
+        } else {
+            // 如果執行成功，顯示刪除成功提示
+            echo "使用者刪除成功";
+        }
+        
+        // 無論刪除成功或失敗，最後都在 3 秒後自動跳轉回使用者列表網頁（18.user.php）
+        echo "<meta http-equiv=REFRESH content='3, url=18.user.php'>";
+    }
+?>

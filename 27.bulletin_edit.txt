@@ -1,0 +1,49 @@
+<?php
+
+    // 關閉錯誤報告（隱藏所有 PHP 的警告與錯誤訊息，避免干擾畫面或洩漏路徑）
+    error_reporting(0);
+    
+    // 啟用或初始化 Session 機制，用來跨網頁紀錄、檢查登入狀態
+    session_start();
+    
+    // 檢查 Session 中是否有 'id'（驗證目前操作者是否已經成功登入）
+    if (!$_SESSION["id"]) {
+        // 如果未登入，顯示提示訊息
+        echo "請登入帳號";
+        
+        // 在 3 秒後自動重定向（跳轉）回登入網頁（2.login.html）
+        echo "<meta http-equiv=REFRESH content='3, url=2.login.html'>";
+    }
+    else {   
+        // 如果已經登入，則執行更新資料庫的操作
+        
+        // 1. mysqli_connect() 建立與 MySQL 資料庫的連結
+        // 參數：("主機IP", "帳號", "密碼", "資料庫名稱")
+        $conn = mysqli_connect("120.105.96.90", "immust", "immustimmust", "immust");
+        
+        // 2. 組合修改資料的 SQL 命令，並直接放入 mysqli_query() 中執行
+        // 修改資料SQL格式：update 表格名稱 set 欄位1=值1, 欄位2=值2 where 條件
+        // 這裡透過 $_POST 接收前一頁修改表單送過來的各個欄位值：
+        //   - title   : 新的標題 (字串，外層有單引號)
+        //   - content : 新的內容 (字串，外層有單引號)
+        //   - time    : 新的時間 (字串，外層有單引號)
+        //   - type    : 新的類型 (數字，外層無單引號)
+        // 關鍵在於結尾的 where bid='{$_POST['bid']}'，這能確保「只修改特定編號的那一筆公告」
+        
+        if (!mysqli_query($conn, "update bulletin set title='{$_POST['title']}',content='{$_POST['content']}',time='{$_POST['time']}',type={$_POST['type']} where bid='{$_POST['bid']}'")){
+            // 如果執行失敗（mysqli_query 回傳 false），前面加上 ! 變成 true，進入此錯誤處理
+            echo "修改錯誤";
+            
+            // 修改失敗，也是在 3 秒後自動跳轉回佈告欄主頁面（11.bulletin.php）
+            echo "<meta http-equiv=REFRESH content='3, url=11.bulletin.php'>";
+        }
+        else {
+            // 如果執行成功，顯示修改成功提示
+            echo "修改成功，三秒鐘後回到佈告欄列表";
+            
+            // 修改成功，同樣在 3 秒後自動跳轉回佈告欄主頁面（11.bulletin.php）
+            echo "<meta http-equiv=REFRESH content='3, url=11.bulletin.php'>";
+        }
+    }
+
+?>

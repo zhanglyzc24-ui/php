@@ -1,0 +1,45 @@
+<?php
+
+// 關閉錯誤報告（隱藏 PHP 的警告或錯誤訊息，避免暴露系統資訊）
+error_reporting(0);
+
+// 啟用或初始化 Session 機制，用來檢查使用者的登入狀態
+session_start();
+
+// 檢查 Session 中是否有 'id'（判斷目前操作者是否為已登入的合法使用者）
+if (!$_SESSION["id"]) {
+    // 如果沒有登入，顯示提示訊息
+    echo "請登入帳號";
+    
+    // 在 3 秒後自動跳轉回登入頁面（2.login.html）
+    echo "<meta http-equiv=REFRESH content='3, url=2.login.html'>";
+}
+else {    
+    // 如果已經登入，則執行以下的新增資料庫操作
+
+    // 1. mysqli_connect() 建立資料庫連結
+    // 參數順序：("資料庫主機IP/名稱", "帳號", "密碼", "選擇的資料庫名稱")
+    $conn = mysqli_connect("120.105.96.90", "immust", "immustimmust", "immust");
+
+    // 2. 組合 SQL 字串
+    // 新增資料SQL命令格式：insert into 表格名稱(欄位1,欄位2) values(欄位1的值,欄位2的值)
+    // 這裡透過 {$_POST['id']} 和 {$_POST['pwd']} 接收來自前一頁表單輸入的帳號與密碼
+    $sql = "insert into user(id,pwd) values('{$_POST['id']}', '{$_POST['pwd']}')";
+    
+    // #echo $sql; 
+    // （這行被註解掉了，通常在開發時用來列印出 SQL 語法，方便檢查字串是否拼接正確）
+
+    // 3. mysqli_query() 將 SQL 命令送入資料庫執行
+    // 如果執行失敗（mysqli_query 回傳 false），前面加上 ! 變成 true，進入錯誤處理
+    if (!mysqli_query($conn, $sql)) {
+        echo "新增命令錯誤";
+    }
+    // 如果執行成功，則顯示成功訊息
+    else {
+        echo "新增使用者成功，三秒鐘後回到網頁";
+        
+        // 在 3 秒後自動跳轉回使用者列表或管理頁面（18.user.php）
+        echo "<meta http-equiv=REFRESH content='3, url=18.user.php'>";
+    }
+}
+?>

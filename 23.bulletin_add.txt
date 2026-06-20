@@ -1,0 +1,45 @@
+<?php
+    // 關閉錯誤報告（隱藏所有 PHP 的警告與錯誤訊息）
+    error_reporting(0);
+    
+    // 啟用或初始化 Session 機制，用來檢查管理員或使用者的登入狀態
+    session_start();
+    
+    // 檢查 Session 中是否有 'id'（驗證操作者是否已經成功登入）
+    if (!$_SESSION["id"]) {
+        // 如果未登入，顯示英文提示訊息
+        echo "please login first";
+        
+        // 在 3 秒後自動重定向（跳轉）回登入網頁（2.login.html）
+        echo "<meta http-equiv=REFRESH content='3, url=2.login.html'>";
+    }
+    else {
+        // 如果已經登入，則執行新增佈告的操作
+        
+        // 1. mysqli_connect() 建立與 MySQL 資料庫的連結
+        // 參數：("主機IP", "帳號", "密碼", "資料庫名稱")
+        $conn = mysqli_connect("120.105.96.90", "immust", "immustimmust", "immust");
+        
+        // 2. 組合 SQL 新增指令
+        // 將表單透過 POST 方式傳過來的資料組裝進 SQL 語法中：
+        //   - {$_POST['title']}   : 佈告標題 (字串，外層有單引號)
+        //   - {$_POST['content']} : 佈告內容 (字串，外層有單引號)
+        //   - {$_POST['type']}    : 佈告類型 (通常是數字/代號，所以這裡的原程式碼外層沒有加單引號)
+        //   - {$_POST['time']}    : 發布時間 (日期時間字串，外層有單引號)
+        $sql = "insert into bulletin(title, content, type, time) 
+        values('{$_POST['title']}','{$_POST['content']}', {$_POST['type']},'{$_POST['time']}')";
+        
+        // 3. mysqli_query() 執行 SQL 指令並判斷是否成功
+        // ! 代表「如果執行失敗（回傳 false）」
+        if (!mysqli_query($conn, $sql)){
+            echo "新增命令錯誤";
+        }
+        // 如果執行成功，顯示成功提示
+        else{
+            echo "新增佈告成功，三秒鐘後回到網頁";
+            
+            // 在 3 秒後自動跳轉回佈告欄主頁面（11.bulletin.php）
+            echo "<meta http-equiv=REFRESH content='3, url=11.bulletin.php'>";
+        }
+    }
+?>

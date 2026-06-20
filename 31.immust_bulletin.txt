@@ -1,0 +1,69 @@
+<html>
+    <head>
+        <title>明新科技大學資訊管理系</title>
+        <meta charset="utf-8">
+        
+        <link href="https://cdn.bootcss.com/flexslider/2.6.3/flexslider.min.css" rel="stylesheet">
+        <script src="https://cdn.bootcss.com/jquery/2.2.2/jquery.min.js"></script>
+        <script src="https://cdn.bootcss.com/flexslider/2.6.3/jquery.flexslider-min.js"></script>        
+        
+        <script>
+            // 當視窗（網頁所有資源）載入完成後，執行裡面的初始化設定
+            $(window).load(function() {
+                // 找到 class 為 flexslider 的區塊，並啟用輪播圖功能
+                $('.flexslider').flexslider({
+                    animation: "slide", // 動態效果：滑動
+                    rtl: true           // 由右至左播放
+                });
+            });
+        </script>
+        
+        <style>
+            /* 通用全域樣式設定 */
+            *{
+                margin:0;                 /* 清除所有元素的預設外邊距 */
+                color:gray;               /* 文字預設顏色為灰色 */
+                text-align:center;        /* 文字預設居中對齊 */
+            }
+            
+            /* 頁首區塊（Top Bar） */
+            .top{
+                 background-color: white;
+            }
+            .top .container{
+                display: flex;            /* 啟用彈性盒子排版 */
+                align-items: center;      /* 垂直置中 */
+                justify-content: space-between; /* 左右對齊分開兩端 */
+                padding:10px;
+            }
+            .top .logo{
+                font-size: 35px;
+                font-weight: bold;
+            }
+            .top .logo img{
+                width: 100px;
+                vertical-align: middle;   /* 讓 Logo 圖片與文字垂直對齊 */
+            }
+            .top .top-nav{
+                font-size: 25px;
+                font-weight: bold;       
+            }
+            .top .top-nav a{
+                text-decoration: none;    /* 移除超連結的底線 */
+            }
+            
+            /* 導覽列（Navigation Menu） */
+            .nav {
+                background-color:#333;
+                display: flex;
+                justify-content: center;
+            }
+            .nav ul {
+                list-style-type: none;    /* 移除清單的圓點符號 */
+                margin: 0; 
+                padding: 0; 
+                overflow: hidden; 
+                background-color: #333; 
+            }
+            .nav li {
+                float: left;              /* 讓清單項目橫向靠
